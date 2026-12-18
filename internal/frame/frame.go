@@ -443,8 +443,11 @@ func (f *Frame) antialias(gr int, ch int) {
 		for i := 0; i < 8; i++ {
 			li := 18*sb - 1 - i
 			ui := 18*sb + i
-			lb := f.mainData.Is[gr][ch][li]*cs[i] - f.mainData.Is[gr][ch][ui]*ca[i]
-			ub := f.mainData.Is[gr][ch][ui]*cs[i] + f.mainData.Is[gr][ch][li]*ca[i]
+			// Round each product before adding or subtracting. Fusing either
+			// multiply on arm64 changes the PCM relative to the golden files.
+			l, u := f.mainData.Is[gr][ch][li], f.mainData.Is[gr][ch][ui]
+			lb := float32(l*cs[i]) - float32(u*ca[i])
+			ub := float32(u*cs[i]) + float32(l*ca[i])
 			f.mainData.Is[gr][ch][li] = lb
 			f.mainData.Is[gr][ch][ui] = ub
 		}

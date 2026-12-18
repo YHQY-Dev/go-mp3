@@ -64,7 +64,8 @@ func (f *Frame) scalarSynthesis(gr int, ch int, out []byte) {
 		for i := 0; i < 64; i++ { // Matrix multiply input with n_win[][] matrix
 			sum := float32(0)
 			for j := 0; j < 32; j++ {
-				sum += scalarNWin[i][j] * s_vec[j]
+				// Match the separate float32 multiply and add of the PCM baseline.
+				sum += float32(scalarNWin[i][j] * s_vec[j])
 			}
 			f.v_vec[ch][i] = sum
 		}
